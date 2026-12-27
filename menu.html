@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Market Control Center - Menu</title>
+
+  <!-- Proteksi sesi & terapkan skin lebih awal (mengurangi kedipan tema) -->
+  <script>
+    (function () {
+      try {
+        if (localStorage.getItem('mcc_session') !== 'aktif') {
+          window.location.replace('./index.html');
+          return;
+        }
+        const savedSkin = localStorage.getItem('mcc_skin');
+        const validSkins = ['dark', 'burgundy', 'light'];
+        const skin = validSkins.includes(savedSkin) ? savedSkin : 'dark';
+        document.documentElement.setAttribute('data-skin', skin);
+      } catch (e) {
+        console.warn('Storage tidak dapat diakses:', e);
+      }
+    })();
+  </script>
+
+  <style>
+    :root,
+    :root[data-skin="dark"] {
+      --bg-page: #0b0f17;
+      --bg-gradient: radial-gradient(circle at top center, #162033 0%, #0b0f17 70%);
+      --card-bg: #111827;
+      --card-border: rgba(255, 255, 255, 0.08);
+      --card-shadow: 0 20px 45px rgba(0, 0, 0, 0.55);
+      --text-title: #f8fafc;
+      --text-sub: #94a3b8;
+      --btn-bg: #1e293b;
+      --btn-border: rgba(255, 255, 255, 0.08);
+      --btn-text: #f1f5f9;
+      --btn-hover-bg: #263349;
+      --btn-hover-border: #38bdf8;
+      --badge-bg: rgba(56, 189, 248, 0.14);
+      --badge-text: #38bdf8;
+      --switcher-active: #38bdf8;
+      --switcher-active-text: #0b0f17;
+      --divider: rgba(255, 255, 255, 0.08);
+      --logout-color: #f87171;
+    }
+
+    :root[data-skin="burgundy"] {
+      --bg-page: #1a030c;
+      --bg-gradient: linear-gradient(135deg, #1a030c 0%, #3d081b 50%, #580c25 100%);
+      --card-bg: rgba(45, 7, 21, 0.72);
+      --card-border: rgba(244, 114, 182, 0.25);
+      --card-shadow: 0 24px 50px rgba(15, 2, 7, 0.65);
+      --text-title: #fff1f2;
+      --text-sub: #fecdd3;
+      --btn-bg: rgba(255, 255, 255, 0.07);
+      --btn-border: rgba(251, 207, 232, 0.22);
+      --btn-text: #fff1f2;
+      --btn-hover-bg: rgba(225, 29, 72, 0.28);
+      --btn-hover-border: #fda4af;
+      --badge-bg: rgba(253, 164, 175, 0.18);
+      --badge-text: #fda4af;
+      --switcher-active: #fda4af;
+      --switcher-active-text: #2d0715;
+      --divider: rgba(253, 164, 175, 0.18);
+      --logout-color: #fda4af;
+    }
+
+    :root[data-skin="light"] {
+      --bg-page: #f1f5f9;
+      --bg-gradient: linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%);
+      --card-bg: #ffffff;
+      --card-border: #e2e8f0;
+      --card-shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
+      --text-title: #0f172a;
+      --text-sub: #64748b;
+      --btn-bg: #f8fafc;
+      --btn-border: #e2e8f0;
+      --btn-text: #1e293b;
+      --btn-hover-bg: #ffffff;
+      --btn-hover-border: #2563eb;
+      --badge-bg: #dbeafe;
+      --badge-text: #1d4ed8;
+      --switcher-active: #2563eb;
+      --switcher-active-text: #ffffff;
+      --divider: #e2e8f0;
+      --logout-color: #dc2626;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-page);
+      background-image: var(--bg-gradient);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 64px 20px 28px;
+      transition: background 0.35s ease, color 0.35s ease;
+    }
+
+    /* Ticker di paling atas, diposisikan di bawah skin-bar secara z-index */
+    .ticker-2027 {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      overflow: hidden;
+      white-space: nowrap;
+      padding: 6px 0;
+      z-index: 1000;
+      pointer-events: none;
+      background: linear-gradient(to bottom, rgba(0, 0, 0, 0.25), transparent);
+    }
+
+    .ticker-2027-text {
+      display: inline-block;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      color: #ffd700;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+      padding-left: 100%;
+      animation: jalanTicker2027 14s linear infinite;
+    }
+
+    @keyframes jalanTicker2027 {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-100%); }
+    }
+
+    /* Skin Switcher di atas ticker agar tidak tertimpa */
+    .skin-bar {
+      position: fixed;
+      top: 34px;
+      right: 20px;
+      z-index: 2000;
+      display: flex;
+      gap: 4px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      padding: 5px;
+      border-radius: 999px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+
+    .skin-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-sub);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .skin-btn:hover,
+    .skin-btn:focus-visible {
+      color: var(--text-title);
+      outline: none;
+    }
+
+    .skin-btn.active {
+      background: var(--switcher-active);
+      color: var(--switcher-active-text);
+    }
+
+    .menu-container {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      padding: 36px 32px;
+      border-radius: 16px;
+      box-shadow: var(--card-shadow);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      text-align: center;
+      max-width: 660px;
+      width: 100%;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      color: var(--badge-text);
+      background: var(--badge-bg);
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #10b981;
+      box-shadow: 0 0 8px #10b981;
+    }
+
+    h2 {
+      color: var(--text-title);
+      margin: 0 0 6px;
+      font-size: 26px;
+      letter-spacing: -0.3px;
+    }
+
+    p {
+      color: var(--text-sub);
+      margin: 0 0 28px;
+      font-size: 14px;
+    }
+
+    .button-group {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .menu-btn {
+      background: var(--btn-bg);
+      border: 1px solid var(--btn-border);
+      color: var(--btn-text);
+      padding: 16px;
+      border-radius: 12px;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-align: left;
+      transition: transform 0.2s ease, background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .menu-btn:hover,
+    .menu-btn:focus-visible {
+      background: var(--btn-hover-bg);
+      border-color: var(--btn-hover-border);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
+      outline: none;
+    }
+
+    .btn-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 9px;
+      border-radius: 8px;
+      background: var(--badge-bg);
+      color: var(--badge-text);
+      flex-shrink: 0;
+    }
+
+    :root[data-skin="light"] .btn-m1 .btn-code { background: #dbeafe; color: #1d4ed8; }
+    :root[data-skin="light"] .btn-m2 .btn-code { background: #dcfce7; color: #15803d; }
+    :root[data-skin="light"] .btn-m3 .btn-code { background: #ffedd5; color: #c2410c; }
+    :root[data-skin="light"] .btn-m4 .btn-code { background: #f3e8ff; color: #7e22ce; }
+    :root[data-skin="light"] .btn-m5 .btn-code { background: #cffafe; color: #0e7490; }
+    :root[data-skin="light"] .btn-m6 .btn-code { background: #fce7f3; color: #be185d; }
+    :root[data-skin="light"] .btn-m7 .btn-code { background: #fef3c7; color: #b45309; }
+    :root[data-skin="light"] .btn-m8 .btn-code { background: #e0e7ff; color: #4338ca; }
+    :root[data-skin="light"] .btn-m9 .btn-code { background: #ccfbf1; color: #0f766e; }
+    :root[data-skin="light"] .btn-m10 .btn-code { background: #ecfccb; color: #3f6212; }
+    :root[data-skin="light"] .btn-m11 .btn-code { background: #fae8ff; color: #86198f; }
+    :root[data-skin="light"] .btn-m12 .btn-code { background: #ffe4e6; color: #be123c; }
+    :root[data-skin="light"] .btn-m13 .btn-code { background: #fef9c3; color: #a16207; }
+    :root[data-skin="light"] .btn-m14 .btn-code { background: #e0f2fe; color: #0369a1; }
+
+    .btn-label {
+      font-size: 15px;
+      font-weight: 600;
+      line-height: 1.3;
+    }
+
+    .footer-divider {
+      height: 1px;
+      background: var(--divider);
+      margin: 28px 0 20px;
+    }
+
+    .logout-link {
+      display: inline-block;
+      background: transparent;
+      border: none;
+      color: var(--logout-color);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 8px 16px;
+      border-radius: 8px;
+      transition: opacity 0.2s ease, background 0.2s ease;
+    }
+
+    .logout-link:hover {
+      opacity: 0.85;
+      background: rgba(239, 68, 68, 0.1);
+    }
+
+    @media (max-width: 600px) {
+      body {
+        padding-top: 96px;
+      }
+      .skin-bar {
+        top: 34px;
+        right: 12px;
+        padding: 4px;
+      }
+      .skin-btn {
+        padding: 5px 10px;
+        font-size: 11px;
+      }
+      .button-group {
+        grid-template-columns: 1fr;
+      }
+      .menu-container {
+        padding: 28px 20px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .ticker-2027-text {
+        animation: none;
+        padding-left: 0;
+        text-align: center;
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="ticker-2027" aria-hidden="true">
+    <div class="ticker-2027-text">✨ Welcome 2027! ✨</div>
+  </div>
+
+  <div class="skin-bar" role="group" aria-label="Pilih Tema Tampilan">
+    <button type="button" class="skin-btn" data-target="dark">Dark Terminal</button>
+    <button type="button" class="skin-btn" data-target="burgundy">Burgundy Glass</button>
+    <button type="button" class="skin-btn" data-target="light">Clean Light</button>
+  </div>
+
+  <main class="menu-container">
+    <div class="status-pill">
+      <span class="status-dot"></span> Online
+    </div>
+    <h2>Market Control Center</h2>
+    <p>Intelligent Dash</p>
+
+    <nav class="button-group" aria-label="Daftar Modul">
+      <a href="./m1/index.html" class="menu-btn btn-m1"><span class="btn-code">M1</span><span class="btn-label">Market Data</span></a>
+      <a href="./m2/index.html" class="menu-btn btn-m2"><span class="btn-code">M2</span><span class="btn-label">Market Activity Monitor</span></a>
+      <a href="./m3/index.html" class="menu-btn btn-m3"><span class="btn-code">M3</span><span class="btn-label">OHLCV</span></a>
+      <a href="./m4/index.html" class="menu-btn btn-m4"><span class="btn-code">M4</span><span class="btn-label">Risk Limit</span></a>
+      <a href="./m5/index.html" class="menu-btn btn-m5"><span class="btn-code">M5</span><span class="btn-label">Notional Value</span></a>
+      <a href="./m6/index.html" class="menu-btn btn-m6"><span class="btn-code">M6</span><span class="btn-label">Working Order</span></a>
+      <a href="./m7/index.html" class="menu-btn btn-m7"><span class="btn-code">M7</span><span class="btn-label">LevelCut</span></a>
+      <a href="./m8/index.html" class="menu-btn btn-m8"><span class="btn-code">M8</span><span class="btn-label">MM Monitor</span></a>
+      <a href="./m9/index.html" class="menu-btn btn-m9"><span class="btn-code">M9</span><span class="btn-label">Shift Report</span></a>
+      <a href="./m10/index.html" class="menu-btn btn-m10"><span class="btn-code">M10</span><span class="btn-label">Refund</span></a>
+      <a href="./m11/index.html" class="menu-btn btn-m11"><span class="btn-code">M11</span><span class="btn-label">Library</span></a>
+      <a href="./m12/index.html" class="menu-btn btn-m12"><span class="btn-code">M12</span><span class="btn-label">Simulator</span></a>
+      <a href="./m13/index.html" class="menu-btn btn-m13"><span class="btn-code">M13</span><span class="btn-label">Volume</span></a>
+      <a href="./m14/index.html" class="menu-btn btn-m14"><span class="btn-code">M14</span><span class="btn-label">Portfolio</span></a>
+    </nav>
+
+    <div class="footer-divider"></div>
+    <button type="button" id="logoutBtn" class="logout-link">Logout</button>
+  </main>
+
+  <script>
+    const skinButtons = document.querySelectorAll('.skin-btn');
+    const validSkins = ['dark', 'burgundy', 'light'];
+
+    function applySkin(skin) {
+      const safeSkin = validSkins.includes(skin) ? skin : 'dark';
+      document.documentElement.setAttribute('data-skin', safeSkin);
+      skinButtons.forEach(btn => {
+        const isActive = btn.dataset.target === safeSkin;
+        btn.classList.toggle('active', isActive);
+        btn.setAttribute('aria-pressed', String(isActive));
+      });
+      try { localStorage.setItem('mcc_skin', safeSkin); } catch (e) {}
+    }
+
+    skinButtons.forEach(btn => {
+      btn.addEventListener('click', () => applySkin(btn.dataset.target));
+    });
+
+    try {
+      applySkin(localStorage.getItem('mcc_skin'));
+    } catch (e) {
+      applySkin('dark');
+    }
+
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+      try { localStorage.removeItem('mcc_session'); } catch (e) {}
+      window.location.replace('./index.html');
+    });
+  </script>
+</body>
+</html>
