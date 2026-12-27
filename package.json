@@ -16,6 +16,7 @@
   "build": {
     "appId": "com.mcc.desktop",
     "productName": "MCC",
+    "publish": null, 
     "directories": { "output": "dist" },
     "files": ["**/*", "!dist/**/*", "!node_modules/**/*"],
     "win": {
