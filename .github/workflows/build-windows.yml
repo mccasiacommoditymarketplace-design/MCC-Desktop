@@ -3,9 +3,6 @@ name: Build MCC Windows Installer
 
 on:
   workflow_dispatch:
-  push:
-    tags:
-      - 'v*'
 
 permissions:
   contents: read
@@ -34,4 +31,3 @@ jobs:
           name: MCC-Windows-Installer
           path: dist/*.exe
           if-no-files-found: error
-          retention-days: 30
